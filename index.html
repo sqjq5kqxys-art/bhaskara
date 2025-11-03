@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Bhaskara (Cuadrática)</title>
+    <!-- Incluye Tailwind CSS para estilizar la aplicación -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#4c51bf', // Indigo
+                        secondary: '#805ad5', // Violet
+                        background: '#1a202c', // Dark blue/gray
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #1a202c; /* Background color */
+        }
+        .card {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2), 0 4px 6px -2px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <div class="w-full max-w-lg bg-gray-800 p-8 rounded-xl card transition-all duration-300">
+        <h1 class="text-3xl font-bold mb-4 text-center text-white">Calculadora de Bhaskara</h1>
+        <p class="text-gray-400 mb-6 text-center">
+            Resuelve la ecuación cuadrática: <code class="bg-gray-700 p-1 rounded">Ax² + Bx + C = 0</code>
+            
+        </p>
+
+        <!-- Input Fields for A, B, and C -->
+        <div class="space-y-4">
+            <!-- Input A -->
+            <div class="flex flex-col">
+                <label for="a-input" class="text-sm font-medium text-gray-300 mb-1">Valor de A (coeficiente de x²):</label>
+                <!-- Added keypress listener -->
+                <input type="number" id="a-input" value="1" step="any"
+                    class="p-3 bg-gray-700 border border-gray-600 rounded-lg text-white focus:ring-primary focus:border-primary transition duration-150 shadow-inner">
+            </div>
+
+            <!-- Input B -->
+            <div class="flex flex-col">
+                <label for="b-input" class="text-sm font-medium text-gray-300 mb-1">Valor de B (coeficiente de x):</label>
+                <!-- Added keypress listener -->
+                <input type="number" id="b-input" value="-5" step="any"
+                    class="p-3 bg-gray-700 border border-gray-600 rounded-lg text-white focus:ring-primary focus:border-primary transition duration-150 shadow-inner">
+            </div>
+
+            <!-- Input C -->
+            <div class="flex flex-col">
+                <label for="c-input" class="text-sm font-medium text-gray-300 mb-1">Valor de C (término constante):</label>
+                <!-- Added keypress listener -->
+                <input type="number" id="c-input" value="6" step="any"
+                    class="p-3 bg-gray-700 border border-gray-600 rounded-lg text-white focus:ring-primary focus:border-primary transition duration-150 shadow-inner">
+            </div>
+        </div>
+
+        <!-- Button -->
+        <button id="calculate-btn" onclick="calculateBhaskara()"
+            class="mt-6 w-full py-3 bg-primary hover:bg-secondary text-white font-semibold rounded-lg transition duration-300 transform hover:scale-[1.01] shadow-lg shadow-primary/50 focus:outline-none focus:ring-4 focus:ring-primary/50 active:bg-indigo-700">
+            Calcular Raíces
+        </button>
+
+        <!-- Results Display Area -->
+        <div id="result-box" class="mt-8 p-5 bg-gray-700 rounded-xl transition-all duration-300 min-h-[100px] border-l-4 border-primary">
+            <h2 class="text-xl font-semibold mb-2 text-white">Resultado:</h2>
+            <div id="bhaskara-output" class="text-gray-300 whitespace-pre-wrap">
+                Ingresa los valores y presiona 'Calcular Raíces'.
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Function to perform the Bhaskara (Quadratic Formula) calculation
+        function calculateBhaskara() {
+            const a = parseFloat(document.getElementById('a-input').value);
+            const b = parseFloat(document.getElementById('b-input').value);
+            const c = parseFloat(document.getElementById('c-input').value);
+            const outputElement = document.getElementById('bhaskara-output');
+            const resultBox = document.getElementById('result-box');
+
+            // Reset styling and content
+            resultBox.classList.remove('border-red-500', 'border-primary');
+            resultBox.classList.add('border-primary');
+
+            // 1. Basic validation for A (cannot be zero for a quadratic equation)
+            if (isNaN(a) || isNaN(b) || isNaN(c)) {
+                outputElement.innerHTML = `<span class="text-red-400 font-bold">Error:</span> Por favor, ingresa números válidos en todos los campos (A, B y C).`;
+                resultBox.classList.add('border-red-500');
+                return;
+            }
+
+            if (a === 0) {
+                outputElement.innerHTML = `<span class="text-red-400 font-bold">Error:</span> El valor de 'A' no puede ser cero para que sea una ecuación cuadrática. Si A=0, la ecuación es lineal (Bx + C = 0).`;
+                resultBox.classList.add('border-red-500');
+                return;
+            }
+
+            // 2. Calculate the Discriminant (Delta)
+            // Delta = b^2 - 4ac
+            const delta = b * b - 4 * a * c;
+
+            // Use a small tolerance for floating point comparisons
+            const tolerance = 1e-9;
+            const formatNumber = (num) => (Math.abs(num) < tolerance) ? 0 : parseFloat(num.toFixed(6));
+
+            let resultHTML = `<div class="text-lg font-mono mb-3">Δ = ${formatNumber(delta)}</div>`;
+
+            // 3. Determine the nature of the roots based on Delta
+            if (delta > tolerance) {
+                // Case 1: Two distinct real roots (Delta > 0)
+                const sqrtDelta = Math.sqrt(delta);
+                const x1 = (-b + sqrtDelta) / (2 * a);
+                const x2 = (-b - sqrtDelta) / (2 * a);
+
+                resultHTML += `
+                    <p class="text-green-400 font-bold mb-2">Dos Raíces Reales Distintas (Δ > 0)</p>
+                    <p>X₁ = ${formatNumber(x1)}</p>
+                    <p>X₂ = ${formatNumber(x2)}</p>
+                `;
+            } else if (Math.abs(delta) < tolerance) {
+                // Case 2: One real root (Delta = 0)
+                const x = -b / (2 * a);
+
+                resultHTML += `
+                    <p class="text-yellow-400 font-bold mb-2">Una Raíz Real Única (Δ = 0)</p>
+                    <p>X = ${formatNumber(x)}</p>
+                `;
+            } else {
+                // Case 3: Two complex roots (Delta < 0)
+                const absDelta = Math.abs(delta);
+                const sqrtAbsDelta = Math.sqrt(absDelta);
+
+                const realPart = -b / (2 * a);
+                const imaginaryPart = sqrtAbsDelta / (2 * a);
+
+                const realFormatted = formatNumber(realPart);
+                const imaginaryFormatted = formatNumber(imaginaryPart);
+
+                // Determine the sign for the imaginary part
+                const sign = (imaginaryPart >= 0) ? '+' : '-';
+
+                resultHTML += `
+                    <p class="text-purple-400 font-bold mb-2">Dos Raíces Complejas Conjugadas (Δ < 0)</p>
+                    <p>X₁ = ${realFormatted} ${sign} ${Math.abs(imaginaryFormatted)}i</p>
+                    <p>X₂ = ${realFormatted} ${sign === '+' ? '-' : '+'} ${Math.abs(imaginaryFormatted)}i</p>
+                `;
+            }
+
+            outputElement.innerHTML = resultHTML;
+        }
+
+        // --- NEW FUNCTIONALITY TO HANDLE ENTER KEYPRESS ---
+        function setupEnterKey() {
+            const inputs = ['a-input', 'b-input', 'c-input'];
+            
+            inputs.forEach(id => {
+                const inputElement = document.getElementById(id);
+                if (inputElement) {
+                    inputElement.addEventListener('keypress', function(event) {
+                        // Check if the pressed key is Enter (key code 13)
+                        if (event.key === 'Enter') {
+                            event.preventDefault(); // Prevent the default form submission or newline
+                            calculateBhaskara();
+                        }
+                    });
+                }
+            });
+        }
+        // --------------------------------------------------
+
+        // Run calculation on load with default values and set up key listeners
+        document.addEventListener('DOMContentLoaded', () => {
+            calculateBhaskara();
+            setupEnterKey(); // Call the new function to set up listeners
+        });
+    </script>
+
+</body>
+</html>
